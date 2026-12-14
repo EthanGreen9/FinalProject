@@ -39,7 +39,7 @@ module.exports = (app) => {
     });
 
     // POST new user
-    app.post('/api/users', async (req, res, next) => {
+   app.post('/api/users', userValidation, handleValidationErrors, async (req, res, next) => {
         try {
             const { username, email, password } = req.body;
 
