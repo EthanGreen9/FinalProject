@@ -1,5 +1,8 @@
 const { ReadingList, User, Book } = require('../Database/setup');
-
+const {
+    readingListValidation,
+    handleValidationErrors
+} = require('../middleware/validation');
 module.exports = (app) => {
 
     // GET all reading lists
@@ -30,7 +33,7 @@ module.exports = (app) => {
     });
 
     // POST new reading list entry
-    app.post('/api/readinglists', async (req, res, next) => {
+app.post('/api/readinglists', readingListValidation, handleValidationErrors, async (req, res, next) => {
         try {
             const { userId, bookId, status } = req.body;
 
@@ -56,7 +59,7 @@ module.exports = (app) => {
     });
 
     // PUT existing reading list entry
-    app.put('/api/readinglists/:id', async (req, res, next) => {
+  app.put('/api/readinglists/:id', readingListValidation, handleValidationErrors, async (req, res, next) => {
         try {
             const { userId, bookId, status } = req.body;
 
