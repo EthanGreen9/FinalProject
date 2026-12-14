@@ -4,7 +4,7 @@ const { Sequelize, DataTypes } = require('sequelize');
 // Database connection
 const db = new Sequelize({
     dialect: 'sqlite',
-    storage: `database/${process.env.DB_NAME || 'booktracker.db'}`,
+    storage: `Database/${process.env.DB_NAME || 'booktracker.db'}`,
     logging: console.log
 });
 
