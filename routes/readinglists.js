@@ -101,29 +101,3 @@ module.exports = (app) => {
                     error: 'Reading list entry not found'
                 });
             }
-
-            res.json({ message: 'Reading list entry deleted successfully' });
-        } catch (error) {
-    next(error);
-}
-    });
-};
-
-// Test database connection
-async function testConnection() {
-    try {
-        await db.authenticate();
-        console.log('Connection to database established successfully.');
-
-        app.listen(PORT, () => {
-            console.log(`Server running at http://localhost:${PORT}`);
-        });
-    } catch (error) {
-        console.error('Unable to connect to the database:', error);
-    }
-}
-
-// Only start server when running directly
-if (require.main === module) {
-    testConnection();
-}
