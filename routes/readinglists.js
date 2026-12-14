@@ -104,3 +104,9 @@ app.post('/api/readinglists', readingListValidation, handleValidationErrors, asy
                     error: 'Reading list entry not found'
                 });
             }
+            res.json({ message: 'Reading list entry deleted successfully' });
+        } catch (error) {
+            next(error);
+        }
+    });
+};
