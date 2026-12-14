@@ -9,7 +9,7 @@ const db = new Sequelize({
 });
 
 // Import models
-const User = require('./models/User')(db, DataTypes);
+const User = require('./models/user')(db, DataTypes);
 const Book = require('./models/book')(db, DataTypes);
 const ReadingList = require('./models/readinglist')(db, DataTypes);
 
