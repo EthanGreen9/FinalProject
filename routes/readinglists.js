@@ -3,18 +3,17 @@ const { ReadingList, User, Book } = require('../Database/setup');
 module.exports = (app) => {
 
     // GET all reading lists
-    app.get('/api/readinglists', async (req, res) => {
+    app.get('/api/readinglists', async (req, res, next) => {
         try {
             const readingLists = await ReadingList.findAll();
             res.json(readingLists);
-        } catch (error) {
-            console.error('Error fetching reading lists:', error);
-            res.status(500).json({ error: 'Failed to fetch reading lists' });
-        }
+       } catch (error) {
+    next(error);
+}
     });
 
     // GET reading list by ID
-    app.get('/api/readinglists/:id', async (req, res) => {
+    app.get('/api/readinglists/:id', async (req, res,next) => {
         try {
             const readingList = await ReadingList.findByPk(req.params.id);
 
@@ -26,13 +25,12 @@ module.exports = (app) => {
 
             res.json(readingList);
         } catch (error) {
-            console.error('Error fetching reading list:', error);
-            res.status(500).json({ error: 'Failed to fetch reading list' });
-        }
+    next(error);
+}
     });
 
     // POST new reading list entry
-    app.post('/api/readinglists', async (req, res) => {
+    app.post('/api/readinglists', async (req, res, next) => {
         try {
             const { userId, bookId, status } = req.body;
 
@@ -53,13 +51,12 @@ module.exports = (app) => {
 
             res.status(201).json(newReadingList);
         } catch (error) {
-            console.error('Error creating reading list:', error);
-            res.status(500).json({ error: 'Failed to create reading list' });
-        }
+    next(error);
+}
     });
 
     // PUT existing reading list entry
-    app.put('/api/readinglists/:id', async (req, res) => {
+    app.put('/api/readinglists/:id', async (req, res, next) => {
         try {
             const { userId, bookId, status } = req.body;
 
@@ -88,13 +85,12 @@ module.exports = (app) => {
 
             res.json(readingList);
         } catch (error) {
-            console.error('Error updating reading list:', error);
-            res.status(500).json({ error: 'Failed to update reading list' });
-        }
+    next(error);
+}
     });
 
     // DELETE reading list entry
-    app.delete('/api/readinglists/:id', async (req, res) => {
+    app.delete('/api/readinglists/:id', async (req, res, next) => {
         try {
             const deletedRowsCount = await ReadingList.destroy({
                 where: { id: req.params.id }
@@ -108,9 +104,8 @@ module.exports = (app) => {
 
             res.json({ message: 'Reading list entry deleted successfully' });
         } catch (error) {
-            console.error('Error deleting reading list:', error);
-            res.status(500).json({ error: 'Failed to delete reading list' });
-        }
+    next(error);
+}
     });
 };
 

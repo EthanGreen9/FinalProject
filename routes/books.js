@@ -1,20 +1,24 @@
 const { Book } = require('../Database/setup');
 
+const {
+    bookValidation,
+    handleValidationErrors
+} = require('../middleware/validation');
+
 module.exports = (app) => {
 
     // GET all books
-    app.get('/api/books', async (req, res) => {
+    app.get('/api/books', async (req, res, next) => {
         try {
             const books = await Book.findAll();
             res.json(books);
         } catch (error) {
-            console.error('Error fetching books:', error);
-            res.status(500).json({ error: 'Failed to fetch books' });
-        }
+    next(error);
+}
     });
 
     // GET book by ID
-    app.get('/api/books/:id', async (req, res) => {
+    app.get('/api/books/:id', async (req, res, next) => {
         try {
             const book = await Book.findByPk(req.params.id);
 
@@ -23,14 +27,13 @@ module.exports = (app) => {
             }
 
             res.json(book);
-        } catch (error) {
-            console.error('Error fetching book:', error);
-            res.status(500).json({ error: 'Failed to fetch book' });
-        }
+     } catch (error) {
+    next(error);
+}
     });
 
     // POST new book
-    app.post('/api/books', async (req, res) => {
+app.post('/api/books', bookValidation, handleValidationErrors, async (req, res, next) => {
         try {
             const { title, author } = req.body;
 
@@ -40,14 +43,13 @@ module.exports = (app) => {
             });
 
             res.status(201).json(newBook);
-        } catch (error) {
-            console.error('Error creating book:', error);
-            res.status(500).json({ error: 'Failed to create book' });
-        }
+     } catch (error) {
+    next(error);
+}
     });
 
     // PUT existing book
-    app.put('/api/books/:id', async (req, res) => {
+   app.put('/api/books/:id', bookValidation, handleValidationErrors, async (req, res, next) => {
         try {
             const { title, author } = req.body;
 
@@ -62,14 +64,13 @@ module.exports = (app) => {
 
             const updatedBook = await Book.findByPk(req.params.id);
             res.json(updatedBook);
-        } catch (error) {
-            console.error('Error updating book:', error);
-            res.status(500).json({ error: 'Failed to update book' });
-        }
+} catch (error) {
+    next(error);
+}
     });
 
     // DELETE book
-    app.delete('/api/books/:id', async (req, res) => {
+    app.delete('/api/books/:id', async (req, res, next) => {
         try {
             const deletedRowsCount = await Book.destroy({
                 where: { id: req.params.id }
@@ -80,9 +81,8 @@ module.exports = (app) => {
             }
 
             res.json({ message: 'Book deleted successfully' });
-        } catch (error) {
-            console.error('Error deleting book:', error);
-            res.status(500).json({ error: 'Failed to delete book' });
-        }
+       } catch (error) {
+    next(error);
+}
     });
 };

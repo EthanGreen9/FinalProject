@@ -4,21 +4,20 @@ const bcrypt = require('bcryptjs');
 module.exports = (app) => {
 
     // GET all users
-    app.get('/api/users', async (req, res) => {
+    app.get('/api/users', async (req, res, next) => {
         try {
             const users = await User.findAll({
                 attributes: ['id', 'username', 'email', 'role']
             });
 
             res.json(users);
-        } catch (error) {
-            console.error('Error fetching users:', error);
-            res.status(500).json({ error: 'Failed to fetch users' });
-        }
+      } catch (error) {
+    next(error);
+}
     });
 
     // GET user by ID
-    app.get('/api/users/:id', async (req, res) => {
+    app.get('/api/users/:id', async (req, res, next) => {
         try {
             const user = await User.findByPk(req.params.id, {
                 attributes: ['id', 'username', 'email', 'role']
@@ -29,14 +28,13 @@ module.exports = (app) => {
             }
 
             res.json(user);
-        } catch (error) {
-            console.error('Error fetching user:', error);
-            res.status(500).json({ error: 'Failed to fetch user' });
-        }
+      } catch (error) {
+    next(error);
+}
     });
 
     // POST new user
-    app.post('/api/users', async (req, res) => {
+    app.post('/api/users', async (req, res, next) => {
         try {
             const { username, email, password } = req.body;
 
@@ -64,14 +62,13 @@ module.exports = (app) => {
                 email: newUser.email,
                 role: newUser.role
             });
-        } catch (error) {
-            console.error('Error creating user:', error);
-            res.status(500).json({ error: 'Failed to create user' });
-        }
+       } catch (error) {
+    next(error);
+}
     });
 
     // PUT existing user
-    app.put('/api/users/:id', async (req, res) => {
+    app.put('/api/users/:id', async (req, res, next) => {
         try {
             const { username, email, password, role } = req.body;
 
@@ -98,14 +95,13 @@ module.exports = (app) => {
                 email: user.email,
                 role: user.role
             });
-        } catch (error) {
-            console.error('Error updating user:', error);
-            res.status(500).json({ error: 'Failed to update user' });
-        }
+       } catch (error) {
+    next(error);
+}
     });
 
     // DELETE user
-    app.delete('/api/users/:id', async (req, res) => {
+    app.delete('/api/users/:id', async (req, res, next) => {
         try {
             const deletedRowsCount = await User.destroy({
                 where: { id: req.params.id }
@@ -116,9 +112,8 @@ module.exports = (app) => {
             }
 
             res.json({ message: 'User deleted successfully' });
-        } catch (error) {
-            console.error('Error deleting user:', error);
-            res.status(500).json({ error: 'Failed to delete user' });
-        }
+      } catch (error) {
+    next(error);
+}
     });
 };

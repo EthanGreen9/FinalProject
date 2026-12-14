@@ -1,12 +1,14 @@
+const requestLogger = require('./middleware/logger');
 require('dotenv').config();
 const express = require('express');
 const { db } = require('./Database/setup');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
+const errorHandler = require('./middleware/errorHandler');
 // Middleware
 app.use(express.json());
+app.use(requestLogger);
 
 // Root endpoint
 app.get('/', (req, res) => {
@@ -24,7 +26,7 @@ app.get('/', (req, res) => {
 require('./routes/users')(app);
 require('./routes/books')(app);
 require('./routes/readinglists')(app);
-
+app.use(errorHandler);
 // Test database connection
 async function testConnection() {
     try {
