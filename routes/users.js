@@ -73,7 +73,7 @@ module.exports = (app) => {
     });
 
     // PUT existing user
-    app.put('/api/users/:id', async (req, res, next) => {
+ app.put('/api/users/:id', userUpdateValidation, handleValidationErrors, async (req, res, next) => {
         try {
             const { username, email, password, role } = req.body;
 
