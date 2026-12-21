@@ -59,10 +59,6 @@ const userUpdateValidation = [
 
 // Reading list validation
 const readingListValidation = [
-    body('userId')
-        .isInt({ min: 1 })
-        .withMessage('Valid user ID is required'),
-
     body('bookId')
         .isInt({ min: 1 })
         .withMessage('Valid book ID is required'),

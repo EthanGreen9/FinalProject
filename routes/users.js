@@ -1,3 +1,4 @@
+const { requireAuth, requireAdmin } = require('../middleware/auth');
 const {
     userValidation,
     userUpdateValidation,
@@ -8,21 +9,21 @@ const bcrypt = require('bcryptjs');
 
 module.exports = (app) => {
 
-    // GET all users
-    app.get('/api/users', async (req, res, next) => {
+    // GET all users - Admin only
+    app.get('/api/users', requireAuth, requireAdmin, async (req, res, next) => {
         try {
             const users = await User.findAll({
                 attributes: ['id', 'username', 'email', 'role']
             });
 
             res.json(users);
-      } catch (error) {
-    next(error);
-}
+        } catch (error) {
+            next(error);
+        }
     });
 
     // GET user by ID
-    app.get('/api/users/:id', async (req, res, next) => {
+    app.get('/api/users/:id', requireAuth, async (req, res, next) => {
         try {
             const user = await User.findByPk(req.params.id, {
                 attributes: ['id', 'username', 'email', 'role']
@@ -32,14 +33,20 @@ module.exports = (app) => {
                 return res.status(404).json({ error: 'User not found' });
             }
 
+            if (req.user.role !== 'admin' && user.id !== req.user.id) {
+                return res.status(403).json({
+                    error: 'You can only view your own account'
+                });
+            }
+
             res.json(user);
-      } catch (error) {
-    next(error);
-}
+        } catch (error) {
+            next(error);
+        }
     });
 
-    // POST new user
-   app.post('/api/users', userValidation, handleValidationErrors, async (req, res, next) => {
+    // POST new user - Admin only
+    app.post('/api/users', requireAuth, requireAdmin, userValidation, handleValidationErrors, async (req, res, next) => {
         try {
             const { username, email, password } = req.body;
 
@@ -58,7 +65,8 @@ module.exports = (app) => {
             const newUser = await User.create({
                 username,
                 email,
-                password: hashedPassword
+                password: hashedPassword,
+                role: 'user'
             });
 
             res.status(201).json({
@@ -67,13 +75,13 @@ module.exports = (app) => {
                 email: newUser.email,
                 role: newUser.role
             });
-       } catch (error) {
-    next(error);
-}
+        } catch (error) {
+            next(error);
+        }
     });
 
     // PUT existing user
- app.put('/api/users/:id', userUpdateValidation, handleValidationErrors, async (req, res, next) => {
+    app.put('/api/users/:id', requireAuth, userUpdateValidation, handleValidationErrors, async (req, res, next) => {
         try {
             const { username, email, password, role } = req.body;
 
@@ -81,6 +89,18 @@ module.exports = (app) => {
 
             if (!user) {
                 return res.status(404).json({ error: 'User not found' });
+            }
+
+            if (req.user.role !== 'admin' && user.id !== req.user.id) {
+                return res.status(403).json({
+                    error: 'You can only update your own account'
+                });
+            }
+
+            if (req.user.role !== 'admin' && role !== undefined) {
+                return res.status(403).json({
+                    error: 'Only admins can change roles'
+                });
             }
 
             if (password !== undefined) {
@@ -100,14 +120,26 @@ module.exports = (app) => {
                 email: user.email,
                 role: user.role
             });
-       } catch (error) {
-    next(error);
-}
+        } catch (error) {
+            next(error);
+        }
     });
 
     // DELETE user
-    app.delete('/api/users/:id', async (req, res, next) => {
+    app.delete('/api/users/:id', requireAuth, async (req, res, next) => {
         try {
+            const user = await User.findByPk(req.params.id);
+
+            if (!user) {
+                return res.status(404).json({ error: 'User not found' });
+            }
+
+            if (req.user.role !== 'admin' && user.id !== req.user.id) {
+                return res.status(403).json({
+                    error: 'You can only delete your own account'
+                });
+            }
+
             const deletedRowsCount = await User.destroy({
                 where: { id: req.params.id }
             });
@@ -117,8 +149,8 @@ module.exports = (app) => {
             }
 
             res.json({ message: 'User deleted successfully' });
-      } catch (error) {
-    next(error);
-}
+        } catch (error) {
+            next(error);
+        }
     });
 };

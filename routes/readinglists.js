@@ -1,24 +1,40 @@
-const { ReadingList, User, Book } = require('../Database/setup');
+const { requireAuth } = require('../middleware/auth');
+const { ReadingList, Book } = require('../Database/setup');
+
 const {
     readingListValidation,
     handleValidationErrors
 } = require('../middleware/validation');
+
 module.exports = (app) => {
 
-    // GET all reading lists
-    app.get('/api/readinglists', async (req, res, next) => {
+    // GET all reading list entries for logged-in user
+    app.get('/api/readinglists', requireAuth, async (req, res, next) => {
         try {
-            const readingLists = await ReadingList.findAll();
+            const readingLists = await ReadingList.findAll({
+                where: { userId: req.user.id },
+                include: [
+                    {
+                        model: Book
+                    }
+                ]
+            });
+
             res.json(readingLists);
-       } catch (error) {
-    next(error);
-}
+        } catch (error) {
+            next(error);
+        }
     });
 
-    // GET reading list by ID
-    app.get('/api/readinglists/:id', async (req, res,next) => {
+    // GET reading list entry by ID
+    app.get('/api/readinglists/:id', requireAuth, async (req, res, next) => {
         try {
-            const readingList = await ReadingList.findByPk(req.params.id);
+            const readingList = await ReadingList.findOne({
+                where: {
+                    id: req.params.id,
+                    userId: req.user.id
+                }
+            });
 
             if (!readingList) {
                 return res.status(404).json({
@@ -28,42 +44,46 @@ module.exports = (app) => {
 
             res.json(readingList);
         } catch (error) {
-    next(error);
-}
+            next(error);
+        }
     });
 
     // POST new reading list entry
-app.post('/api/readinglists', readingListValidation, handleValidationErrors, async (req, res, next) => {
+    app.post('/api/readinglists', requireAuth, readingListValidation, handleValidationErrors, async (req, res, next) => {
         try {
-            const { userId, bookId, status } = req.body;
+            const { bookId, status } = req.body;
 
-            const user = await User.findByPk(userId);
             const book = await Book.findByPk(bookId);
 
-            if (!user || !book) {
+            if (!book) {
                 return res.status(400).json({
-                    error: 'Invalid userId or bookId'
+                    error: 'Invalid bookId'
                 });
             }
 
             const newReadingList = await ReadingList.create({
-                userId,
+                userId: req.user.id,
                 bookId,
                 status
             });
 
             res.status(201).json(newReadingList);
         } catch (error) {
-    next(error);
-}
+            next(error);
+        }
     });
 
     // PUT existing reading list entry
-  app.put('/api/readinglists/:id', readingListValidation, handleValidationErrors, async (req, res, next) => {
+    app.put('/api/readinglists/:id', requireAuth, readingListValidation, handleValidationErrors, async (req, res, next) => {
         try {
-            const { userId, bookId, status } = req.body;
+            const { bookId, status } = req.body;
 
-            const readingList = await ReadingList.findByPk(req.params.id);
+            const readingList = await ReadingList.findOne({
+                where: {
+                    id: req.params.id,
+                    userId: req.user.id
+                }
+            });
 
             if (!readingList) {
                 return res.status(404).json({
@@ -71,32 +91,33 @@ app.post('/api/readinglists', readingListValidation, handleValidationErrors, asy
                 });
             }
 
-            const user = await User.findByPk(userId);
             const book = await Book.findByPk(bookId);
 
-            if (!user || !book) {
+            if (!book) {
                 return res.status(400).json({
-                    error: 'Invalid userId or bookId'
+                    error: 'Invalid bookId'
                 });
             }
 
             await readingList.update({
-                userId,
                 bookId,
                 status
             });
 
             res.json(readingList);
         } catch (error) {
-    next(error);
-}
+            next(error);
+        }
     });
 
     // DELETE reading list entry
-    app.delete('/api/readinglists/:id', async (req, res, next) => {
+    app.delete('/api/readinglists/:id', requireAuth, async (req, res, next) => {
         try {
             const deletedRowsCount = await ReadingList.destroy({
-                where: { id: req.params.id }
+                where: {
+                    id: req.params.id,
+                    userId: req.user.id
+                }
             });
 
             if (deletedRowsCount === 0) {
@@ -104,7 +125,10 @@ app.post('/api/readinglists', readingListValidation, handleValidationErrors, asy
                     error: 'Reading list entry not found'
                 });
             }
-            res.json({ message: 'Reading list entry deleted successfully' });
+
+            res.json({
+                message: 'Reading list entry deleted successfully'
+            });
         } catch (error) {
             next(error);
         }

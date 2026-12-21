@@ -7,6 +7,7 @@ async function seedDatabase() {
         console.log('Connected to database for seeding.');
 
         const hashedPassword = await bcrypt.hash('password123', 10);
+const adminPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
 
         // Sample users
         await User.bulkCreate([
@@ -25,7 +26,7 @@ async function seedDatabase() {
             {
                 username: 'mike',
                 email: 'mike@example.com',
-                password: hashedPassword,
+                password: adminPassword,
                 role: 'admin'
             }
         ]);

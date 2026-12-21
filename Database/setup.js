@@ -5,7 +5,7 @@ const { Sequelize, DataTypes } = require('sequelize');
 const db = new Sequelize({
     dialect: 'sqlite',
     storage: `Database/${process.env.DB_NAME || 'booktracker.db'}`,
-    logging: console.log
+    logging: false
 });
 
 // Import models
@@ -26,8 +26,8 @@ async function setupDatabase() {
         await db.authenticate();
         console.log('Connection to database established successfully.');
 
-        await db.sync({ force: true });
-        console.log('Database created successfully.');
+        await db.sync({ force: false });
+        console.log('Database synchronized successfully.');
 
         await db.close();
     } catch (error) {
