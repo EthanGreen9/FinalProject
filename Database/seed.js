@@ -1,4 +1,4 @@
-const { db, User, Book, ReadingList } = require('./setup');
+const { db, User, Book } = require('./setup');
 const bcrypt = require('bcryptjs');
 
 async function seedDatabase() {
@@ -6,71 +6,55 @@ async function seedDatabase() {
         await db.authenticate();
         console.log('Connected to database for seeding.');
 
-        const hashedPassword = await bcrypt.hash('password123', 10);
-const adminPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
+        await db.sync({ force: false });
 
-        // Sample users
-        await User.bulkCreate([
-            {
-                username: 'john',
-                email: 'john@example.com',
-                password: hashedPassword,
-                role: 'user'
-            },
-            {
-                username: 'sarah',
-                email: 'sarah@example.com',
-                password: hashedPassword,
-                role: 'user'
-            },
-            {
+        // Check if admin already exists
+        const existingAdmin = await User.findOne({
+            where: { role: 'admin' }
+        });
+
+        if (!existingAdmin) {
+            const adminPassword = await bcrypt.hash(
+                process.env.ADMIN_PASSWORD, 10
+            );
+
+            await User.create({
                 username: 'mike',
                 email: 'mike@example.com',
                 password: adminPassword,
                 role: 'admin'
-            }
-        ]);
+            });
 
-        // Sample books
-        await Book.bulkCreate([
-            { title: 'The Hobbit', author: 'J.R.R. Tolkien' },
-            { title: '1984', author: 'George Orwell' },
-            { title: 'The Great Gatsby', author: 'F. Scott Fitzgerald' },
-            { title: 'Dune', author: 'Frank Herbert' },
-            { title: 'The Hunger Games', author: 'Suzanne Collins' },
-            { title: 'The Fellowship of the Ring', author: 'J.R.R. Tolkien' },
-            { title: 'The Maze Runner', author: 'James Dashner' },
-            { title: 'Animal Farm', author: 'George Orwell' },
-            { title: 'The Giver', author: 'Lois Lowry' },
-            { title: 'The Lightning Thief', author: 'Rick Riordan' }
-        ]);
+            console.log('Admin account created.');
+        }
 
-        // Sample reading lists
-        await ReadingList.bulkCreate([
-            { userId: 1, bookId: 1, status: 'completed' },
-            { userId: 1, bookId: 2, status: 'currently reading' },
-            { userId: 1, bookId: 4, status: 'want to read' },
-            { userId: 2, bookId: 3, status: 'completed' },
-            { userId: 2, bookId: 5, status: 'currently reading' },
-            { userId: 2, bookId: 7, status: 'want to read' },
-            { userId: 3, bookId: 6, status: 'completed' },
-            { userId: 3, bookId: 8, status: 'want to read' },
-            { userId: 3, bookId: 9, status: 'currently reading' }
-        ]);
-
-        console.log('Sample data inserted successfully.');
-
-        const users = await User.findAll();
+        // Check if books already exist
         const books = await Book.findAll();
-        const readingLists = await ReadingList.findAll();
 
-        console.log('Users in database:', users.length);
-        console.log('Books in database:', books.length);
-        console.log('Reading lists in database:', readingLists.length);
+        if (books.length === 0) {
+            await Book.bulkCreate([
+                { title: 'The Hobbit', author: 'J.R.R. Tolkien' },
+                { title: '1984', author: 'George Orwell' },
+                { title: 'The Great Gatsby', author: 'F. Scott Fitzgerald' },
+                { title: 'Dune', author: 'Frank Herbert' },
+                { title: 'The Hunger Games', author: 'Suzanne Collins' },
+                { title: 'The Fellowship of the Ring', author: 'J.R.R. Tolkien' },
+                { title: 'The Maze Runner', author: 'James Dashner' },
+                { title: 'Animal Farm', author: 'George Orwell' },
+                { title: 'The Giver', author: 'Lois Lowry' },
+                { title: 'The Lightning Thief', author: 'Rick Riordan' }
+            ]);
+
+            console.log('Sample books created.');
+        }
+
+        console.log('Database seeded successfully.');
 
         await db.close();
     } catch (error) {
-        console.error('Error seeding database:', error);
+        console.error('Error seeding database:', error.message);
+        process.exitCode = 1;
+        await db.close();
     }
 }
 
